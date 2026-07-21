@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qual é o teu departamento?</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root{
+    --bg: #0A0E27;
+    --card: #131A3A;
+    --card-border: #232C55;
+    --text: #EDEFF7;
+    --muted: #8B93B8;
+
+    --rh: #4EA8DE;
+    --mkt: #F4A261;
+    --com: #E63946;
+    --proj: #2A9D8F;
+    --qual: #B185DB;
+  }
+
+  *{ box-sizing:border-box; }
+  body{ margin:0; }
+
+  .vm-root{
+    font-family:'Inter', sans-serif;
+    background: radial-gradient(ellipse at top, #10173B 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 28px 18px 40px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  .vm-eyebrow{
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight:600;
+    margin-bottom:10px;
+  }
+
+  .vm-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size: clamp(24px, 5vw, 34px);
+    text-align:center;
+    max-width: 520px;
+    line-height:1.15;
+    margin: 0 0 6px;
+  }
+
+  .vm-sub{
+    color: var(--muted);
+    font-size: 14px;
+    text-align:center;
+    margin-bottom: 28px;
+  }
+
+  .vm-cards{
+    width:100%;
+    max-width: 480px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .vm-card{
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-left: 5px solid var(--dept-color, var(--muted));
+    border-radius: 14px;
+    padding: 18px 20px;
+    text-align:left;
+    cursor:pointer;
+    transition: transform .15s ease, background .15s ease;
+    color: var(--text);
+    font-family:'Inter',sans-serif;
+  }
+  .vm-card:active{ transform: scale(0.97); }
+  .vm-card:hover{ background:#171F45; }
+
+  .vm-card-name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:18px;
+    margin-bottom:3px;
+  }
+
+  .vm-thanks{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    min-height: 60vh;
+    text-align:center;
+    gap:14px;
+  }
+  .vm-check{
+    width:64px; height:64px;
+    border-radius:50%;
+    background: rgba(42,157,143,0.15);
+    border: 2px solid var(--proj);
+    display:flex;align-items:center;justify-content:center;
+    font-size:28px;
+    animation: vm-pop .35s ease;
+  }
+  @keyframes vm-pop{
+    0%{ transform:scale(0.5); opacity:0; }
+    100%{ transform:scale(1); opacity:1; }
+  }
+  .vm-footer-note{
+    margin-top:18px;
+    font-size:12px;
+    color: var(--muted);
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+<div class="vm-root" id="vmRoot">
+  <div id="vmContent"></div>
+</div>
+
+<script>
+(function(){
+  const DEPARTMENTS = [
+    { id:'rh',    name:'Recursos Humanos', tag:'Recrutamento, formação e cultura de equipa', color:'var(--rh)'  },
+    { id:'mkt',   name:'Marketing',        tag:'Marca, redes sociais e comunicação',         color:'var(--mkt)' },
+    { id:'com',   name:'Comercial',        tag:'Angariação de clientes e negociação',        color:'var(--com)' },
+    { id:'proj',  name:'Projetos',         tag:'Planeamento e execução dos projetos',        color:'var(--proj)'},
+    { id:'qual',  name:'Qualidade',        tag:'Garantir que tudo corre bem feito',          color:'var(--qual)'},
+  ];
+
+  const QUESTIONS = [
+    {
+      text: 'O professor de Físico-Química acabou de marcar o trabalho mais difícil e decisivo do ano. Juntam-se num grupo de 5. Qual é o vosso instinto imediato sobre o que fazer primeiro?',
+      options: [
+        { dept:'mkt',  label:'Desenhar a estrutura visual, a capa e garantir que a apresentação fica com um aspeto brutal' },
+        { dept:'proj', label:'Assumir a liderança na divisão das tarefas: garantir que todos sabem o que têm de fazer, até quando, e definir a ordem do guião' },
+        { dept:'rh',   label:'Falar com o grupo para perceber o que cada um gosta mais de fazer e gerir os conflitos se dois quiserem a mesma parte' },
+        { dept:'com',  label:'Ir falar com o professor no fim da aula para perceber exatamente o que ele quer ouvir para dar o 20' },
+        { dept:'qual', label:'Ler as regras do trabalho todas, ver as entrelinhas de formatação que o professor exige e ser a pessoa que revê tudo no fim para garantir que não há erros estúpidos nem plágio' },
+      ]
+    },
+    {
+      text: 'Faltam 2 horas para entregar o trabalho no Moodle. Alguém do vosso grupo apagou metade do ficheiro sem querer. O pânico está instalado. O que fazem?',
+      options: [
+        { dept:'rh',   label:'Estabilizar o grupo e tentar encontrar uma solução em equipa' },
+        { dept:'proj', label:'Partir o que falta fazer em 3 passos rápidos, distribuir o trabalho num Google Docs e obrigar toda a gente a escrever até à última para entregar alguma coisa' },
+        { dept:'com',  label:'Convencer o professor a alargar o prazo de entrega, explicando a "falha técnica"' },
+        { dept:'mkt',  label:'Formatar os parágrafos ao milímetro e meter imagens excelentes para que a apresentação pareça completa, mesmo faltando texto' },
+        { dept:'qual', label:'Ler cada linha do que sobrou para garantir que pelo menos o que vai ser entregue esteja correto' },
+      ]
+    },
+    {
+      text: 'A vossa associação de estudantes está a organizar a viagem de finalistas deste ano em Punta. Qual é o vosso papel natural no meio do caos?',
+      options: [
+        { dept:'com',  label:'Bater à porta de cafés, lojas e empresas da cidade para conseguir patrocínios, bebidas de borla ou descontos no aluguer do espaço' },
+        { dept:'mkt',  label:'Fazer vídeos no TikTok e criar hype nos corredores da escola para garantir que os bilhetes esgotam no primeiro dia' },
+        { dept:'rh',   label:'Gerir a escala do staff: quem fica à porta, quem fica no bar, quem limpa, e garantir que a malta tem comida e não está de rastos' },
+        { dept:'proj', label:'Tratar da logística dura: fazer as contas ao dinheiro, contactar os autocarros, montar a planta do som e garantir que as coisas acontecem a horas' },
+        { dept:'qual', label:'Fazer o controlo de danos: rever os contratos, verificar se o pavilhão cumpre as regras de segurança e garantir que as contas finais batem certo ao cêntimo' },
+      ]
+    },
+    {
+      text: 'A vossa turma tem uma banca na feira da escola para vender um produto novo e ganhar dinheiro para juntar para essa mesma viagem de finalistas. Como é que vocês atuam no dia da feira?',
+      options: [
+        { dept:'com',  label:'Vão dar a volta à escola, abordam professores e alunos e trazem o dinheiro na mão' },
+        { dept:'mkt',  label:'Ficam a decorar a banca' },
+        { dept:'proj', label:'São as pessoas que construíram o produto em si' },
+        { dept:'qual', label:'Fizeram 20 testes ao produto antes de o vender para ter a certeza absoluta de que não se parte na mão do cliente ao fim de 5 minutos' },
+        { dept:'rh',   label:'Gerem os turnos de quem está na banca para ninguém ficar exausto e organizam uma mini-atividade para atrair mais gente a comprá-lo' },
+      ]
+    },
+  ];
+
+  let qIndex = 0;
+  let scores = {};
+  const content = document.getElementById('vmContent');
+
+  function resetQuiz(){
+    qIndex = 0;
+    scores = {};
+    DEPARTMENTS.forEach(d => scores[d.id] = 0);
+  }
+
+  function computeResultDept(){
+    let best = DEPARTMENTS[0].id;
+    DEPARTMENTS.forEach(d => { if (scores[d.id] > scores[best]) best = d.id; });
+    return best;
+  }
+
+  function renderThanks(deptId){
+    const dep = DEPARTMENTS.find(d => d.id === deptId);
+    content.innerHTML = `
+      <div class="vm-thanks">
+        <div class="vm-check">✓</div>
+        <div class="vm-eyebrow" style="margin-bottom:2px;">O teu departamento é</div>
+        <div class="vm-title" style="font-size:26px;color:${dep.color};">${dep.name}</div>
+        <div class="vm-sub" style="max-width:300px;">${dep.tag}</div>
+      </div>`;
+  }
+
+  function renderQuizIntro(){
+    content.innerHTML = `
+      <div class="vm-eyebrow">Júnior Empresa · Quiz</div>
+      <div class="vm-title">Qual é o teu departamento ideal?</div>
+      <div class="vm-sub">Responde a ${QUESTIONS.length} cenários rápidos sobre como reages em grupo.</div>
+      <div class="vm-cards">
+        <button class="vm-card" id="vmStartBtn" style="text-align:center;">
+          <div class="vm-card-name">Começar</div>
+        </button>
+      </div>
+    `;
+    document.getElementById('vmStartBtn').addEventListener('click', () => {
+      resetQuiz();
+      renderQuestion();
+    });
+  }
+
+  function renderQuestion(){
+    const q = QUESTIONS[qIndex];
+    content.innerHTML = `
+      <div class="vm-eyebrow">Pergunta ${qIndex + 1} de ${QUESTIONS.length}</div>
+      <div class="vm-title">${q.text}</div>
+      <div class="vm-cards" id="vmCards"></div>
+    `;
+    const cardsWrap = document.getElementById('vmCards');
+    q.options.forEach(opt => {
+      const dep = DEPARTMENTS.find(d => d.id === opt.dept);
+      const btn = document.createElement('button');
+      btn.className = 'vm-card';
+      btn.style.setProperty('--dept-color', dep.color);
+      btn.innerHTML = `<div class="vm-card-tag" style="color:var(--text);font-size:15px;">${opt.label}</div>`;
+      btn.addEventListener('click', () => {
+        scores[opt.dept]++;
+        qIndex++;
+        if (qIndex < QUESTIONS.length){
+          renderQuestion();
+        } else {
+          renderThanks(computeResultDept());
+        }
+      });
+      cardsWrap.appendChild(btn);
+    });
+  }
+
+  renderQuizIntro();
+})();
+</script>
+</body>
+</html>
